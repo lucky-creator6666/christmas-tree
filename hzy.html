@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d080f">
+<title>To hzy · Merry Christmas</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #ffe8f3; background: #0d080f; }
+  main { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 58%, #291421, #100a11 66%, #080609); }
+  video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .controls {
+    position: absolute; z-index: 1; left: max(14px, env(safe-area-inset-left));
+    bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px;
+  }
+  button {
+    min-width: 44px; min-height: 44px; padding: 0 16px; background: #281522dc; color: inherit;
+    border: 1px solid #e9a0c17a; border-radius: 999px; cursor: pointer;
+    font: 600 14px system-ui, sans-serif; letter-spacing: .03em;
+  }
+  button:hover { background: #4e2c43; }
+  button:focus-visible { outline: 2px solid #ffd9eb; outline-offset: 4px; }
+  .status { position: absolute; inset: auto 14px 70px; margin: 0; text-align: center; }
+  .status a { color: #ffd0e5; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main aria-label="粉色圣诞树">
+  <video id="tree" aria-label="送给 hzy 的粉色圣诞树动画" playsinline webkit-playsinline controls preload="none" poster="./hzy-poster.jpg" src="./hzy-video.mp4"></video>
+  <div class="controls" hidden>
+    <button type="button" aria-controls="tree">▶ 播放圣诞动画</button>
+  </div>
+  <p class="status" role="status" hidden>网页播放器暂时无法播放。<a href="./hzy-video.mp4">直接打开视频</a>，或用系统浏览器打开此页。</p>
+</main>
+<script>
+  const tree = document.querySelector('#tree');
+  const controls = document.querySelector('.controls');
+  const button = controls.querySelector('button');
+  const status = document.querySelector('.status');
+  let started = false;
+
+  tree.controls = false;
+  controls.hidden = false;
+
+  function refresh() {
+    if (tree.ended) button.textContent = '↻ 再看一遍';
+    else if (!tree.paused) button.textContent = 'Ⅱ 暂停';
+    else button.textContent = started ? '▶ 继续播放' : '▶ 播放圣诞动画';
+  }
+
+  async function togglePlayback() {
+    if (!tree.paused && !tree.ended) {
+      tree.pause();
+      return;
+    }
+    status.hidden = true;
+    try {
+      if (tree.ended) tree.currentTime = 0;
+      await tree.play();
+      started = true;
+      refresh();
+    } catch {
+      status.hidden = false;
+    }
+  }
+  button.addEventListener('click', togglePlayback);
+  tree.addEventListener('click', togglePlayback);
+  tree.addEventListener('error', () => {
+    status.hidden = false;
+  });
+  for (const event of ['playing', 'pause', 'ended']) tree.addEventListener(event, refresh);
+</script>
+</body>
+</html>
